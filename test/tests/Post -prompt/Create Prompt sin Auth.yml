@@ -1,0 +1,30 @@
+info:
+  name: Create Prompt sin Auth
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8080/Homework1/rest/api/v1/prompt
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Revisor de codigo Java",
+        "description": "Analiza errores y mejoras en clases JPA",
+        "template": "Revisa el siguiente codigo Java: {code}",
+        "isPrivate": false,
+        "tags": ["java", "jpa"],
+        "authorId": 1,
+        "toolsId": [1]
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,26 @@
+info:
+  name: Update Prompt By Id No Auth
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: http://localhost:8080/Homework1/rest/api/v1/prompt/1
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Asistente Matematico Avanzado",
+        "description": "Resuelve ecuaciones diferenciales, algebra lineal y calculo paso a paso",
+        "template": "Actua como profesor universitario de matematicas y resuelve detalladamente: {problema}",
+        "isPrivate": true,
+        "tags": ["math", "calculus", "university"]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
