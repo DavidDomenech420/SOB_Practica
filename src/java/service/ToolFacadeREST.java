@@ -24,6 +24,19 @@ import java.util.ArrayList;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Context;
+import authn.Credentials;
+import jakarta.persistence.TypedQuery;
+import jakarta.persistence.NoResultException;
+import jakarta.ws.rs.core.HttpHeaders;
+import java.nio.charset.StandardCharsets;
+import authn.Secured;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Consumes;
+import model.entities.Customer;
+import service.dto.ToolCreateDTO;
+import java.util.Date;
+import java.util.Collections;
 
 @Stateless
 @Path("tool")
@@ -78,14 +91,36 @@ public class ToolFacadeREST extends AbstractFacade<Tool> {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public List<Object> obtenirTools (@QueryParam("author") String author, @QueryParam("language") String language) {
-        List<Tool> eines = em.createQuery(
-        "SELECT tool FROM Tool tool " +
-        "WHERE (:author IS NULL OR tool.author.username = :author) " +
-        "AND (:language IS NULL OR tool.language = :language) " +
-        "ORDER BY tool.name",
-        Tool.class).setParameter("author", author)
-        .setParameter("language", language)
-        .getResultList();
+        StringBuilder jpql = new StringBuilder(
+            "SELECT tool FROM Tool tool WHERE 1=1"
+        );
+
+        
+        if (author != null && !author.trim().isEmpty()) {
+            jpql.append(" AND tool.author.username = :author");
+        }
+
+        
+        if (language != null && !language.trim().isEmpty()) {
+            jpql.append(" AND tool.language = :language");
+        }
+
+        
+        jpql.append(" ORDER BY tool.name ASC");
+
+        TypedQuery<Tool> consulta = em.createQuery(
+            jpql.toString(), Tool.class
+        );
+
+        if (author != null && !author.trim().isEmpty()) {
+            consulta.setParameter("author", author);
+        }
+
+        if (language != null && !language.trim().isEmpty()) {
+            consulta.setParameter("language", language);
+        }
+
+        List<Tool> eines = consulta.getResultList();
         
         List<Object> resultats = new ArrayList<>();
 
@@ -103,7 +138,7 @@ public class ToolFacadeREST extends AbstractFacade<Tool> {
     @GET
     @Path("{id}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Response obtenirTool(@PathParam("id") Long id) {
+    public Response obtenirTool(@PathParam("id") Long id, @Context HttpHeaders headers) {
 
         Tool tool = super.find(id);
 
@@ -111,10 +146,88 @@ public class ToolFacadeREST extends AbstractFacade<Tool> {
             return Response.status(Response.Status.NOT_FOUND).build();
         }
 
-        if (tool.isIsPrivate()) {
+        if (tool.isIsPrivate() && !isAuthorized(headers)) {
             return Response.status(Response.Status.UNAUTHORIZED).build();
         }
 
        return Response.ok(convertirTool(tool)).build();
     }
+    
+    private boolean isAuthorized(HttpHeaders headers) {
+
+        String authHeader = headers.getHeaderString(
+            HttpHeaders.AUTHORIZATION
+        );
+
+        if (authHeader == null || !authHeader.startsWith("Basic ")) {
+            return false;
+        }
+
+        try {
+            String encoded = authHeader.substring(6).trim();
+
+            String decoded = new String(
+                java.util.Base64.getDecoder().decode(encoded),
+                StandardCharsets.UTF_8
+            );
+
+            String[] parts = decoded.split(":", 2);
+
+            if (parts.length != 2) {
+                return false;
+            }
+
+            String username = parts[0];
+            String password = parts[1];
+
+            TypedQuery<Credentials> consulta =
+                em.createNamedQuery("Credentials.findUser", Credentials.class);
+
+            Credentials credentials = consulta
+                .setParameter("username", username)
+                .getSingleResult();
+
+            return credentials.getPassword().equals(password);
+
+        } catch (IllegalArgumentException | NoResultException excepcio) {
+            return false;
+        }
+    }
+    
+    @POST
+    @Secured
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response crearTool(ToolCreateDTO dades) {
+        if (dades == null || dades.getName() == null || dades.getName().trim().isEmpty() || dades.getCode() == null || dades.getCode().trim().isEmpty() || dades.getAuthorId() == null) {
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
+        
+        Customer autor = em.find(Customer.class, dades.getAuthorId());
+
+        if (autor == null) {
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
+        Tool eina = new Tool();
+
+        eina.setName(dades.getName().trim());
+        eina.setDescription(dades.getDescription());
+        eina.setLanguage(dades.getLanguage());
+        eina.setCode(dades.getCode());
+        eina.setVersion(dades.getVersion());
+        eina.setIsPrivate(dades.isIsPrivate());
+        eina.setCreationDate(new Date());
+        eina.setAuthor(autor);
+
+        super.create(eina);
+        em.flush();
+
+        return Response.status(Response.Status.CREATED)
+                .entity(Collections.singletonMap("id", eina.getId()))
+                .build();
+    }
+    
+    
 }
+    
+
