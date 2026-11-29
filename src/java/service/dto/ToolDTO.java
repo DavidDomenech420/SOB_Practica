@@ -10,6 +10,7 @@ package service.dto;
  */
 
 import java.util.Date;
+import model.entities.Tool;
 
 public class ToolDTO {
 
@@ -20,8 +21,36 @@ public class ToolDTO {
     private String code;
     private String version;
     private Date creationDate;
+    private boolean isPrivate;
     private Long authorId;
     private String authorUsername;
+
+    public ToolDTO(Tool t) {
+        this.id = t.getId();
+        this.name = t.getName();
+        this.description = t.getDescription();
+        this.language = t.getLanguage();
+        this.code = t.getCode();
+        this.version = t.getVersion();
+        this.creationDate = t.getCreationDate();
+        this.isPrivate = t.isIsPrivate();
+        this.authorUsername = (t.getAuthor() != null) ? t.getAuthor().getUsername() : null;
+        this.authorId = (t.getAuthor() != null) ? t.getAuthor().getId(): null;
+    }
+
+    public ToolDTO() {
+    }
+
+    
+    
+    public boolean isIsPrivate() {
+        return isPrivate;
+    }
+
+    public void setIsPrivate(boolean isPrivate) {
+        this.isPrivate = isPrivate;
+    }
+
 
     public Long getId() {
         return id;
