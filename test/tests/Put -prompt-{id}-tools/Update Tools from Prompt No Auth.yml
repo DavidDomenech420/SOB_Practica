@@ -1,0 +1,21 @@
+info:
+  name: Update Tools from Prompt No Auth
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: http://localhost:8080/Homework1/rest/api/v1/prompt/2/tools
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: "[2]"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

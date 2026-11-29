@@ -1,0 +1,7 @@
+info:
+  name: Get /prompt/{id}/tools
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit
