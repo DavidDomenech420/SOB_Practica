@@ -71,7 +71,7 @@ public class RESTRequestFilter implements ContainerRequestFilter {
                             .getSingleResult();
                         if(!c.getPassword().equals(password)) {
                             requestCtx.abortWith(
-                                Response.status(Response.Status.FORBIDDEN).build()
+                                Response.status(Response.Status.UNAUTHORIZED).build()
                             );
                         }
                     } catch(@SuppressWarnings("unused") NoResultException e) {
