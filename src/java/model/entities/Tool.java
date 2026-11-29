@@ -77,7 +77,15 @@ public class Tool implements Serializable {
     public void setAuthor(Customer author) {
         this.author = author;
     }
+    
+    public void setCode(String code) {
+        this.code = code;
+    }
 
+    public String getCode() {
+        return code;
+    }
+    
     public String getName() {
         return name;
     }
