@@ -66,7 +66,8 @@ public class CustomerFacadeREST extends AbstractFacade<Customer> {
         if (!eines.isEmpty()) {
             Tool ultimaEina = eines.get(0);
 
-            resultado.setLatestTool(
+            resultado.addLink(
+                "last-tool-added",
                 "/SOB_Practica/rest/api/v1/tool/" + ultimaEina.getId()
             );
         }
@@ -85,7 +86,8 @@ public class CustomerFacadeREST extends AbstractFacade<Customer> {
         if (!prompts.isEmpty()) {
            Prompt ultimoPrompt = prompts.get(0);
 
-            resultado.setLatestPrompt(
+            resultado.addLink(
+          "last-prompt-added",
                 "/SOB_Practica/rest/api/v1/prompt/" + ultimoPrompt.getId()
             );
         }

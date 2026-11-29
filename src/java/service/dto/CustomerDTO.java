@@ -8,14 +8,17 @@ package service.dto;
  *
  * @author jamar
  */
+import java.util.Map;
+import java.util.HashMap;
+import jakarta.json.bind.annotation.JsonbProperty;
+    
 public class CustomerDTO {
     private Long id;
     private String username;
     private String email;
     private String fullName;
-    private String latestTool;
-    private String latestPrompt;
-    
+    private Map<String, Map<String, String>> links = new HashMap<>();
+
     public Long getId() {
         return id;
     }
@@ -26,22 +29,6 @@ public class CustomerDTO {
 
     public String getUsername() {
         return username;
-    }
-
-    public String getLatestTool() {
-        return latestTool;
-    }
-
-    public void setLatestTool(String latestTool) {
-        this.latestTool = latestTool;
-    }
-
-    public String getLatestPrompt() {
-        return latestPrompt;
-    }
-
-    public void setLatestPrompt(String latestPrompt) {
-        this.latestPrompt = latestPrompt;
     }
 
     public void setUsername(String username) {
@@ -63,4 +50,16 @@ public class CustomerDTO {
     public void setFullName(String fullName) {
         this.fullName = fullName;
     }
+    
+    @JsonbProperty("_links")
+    public Map<String, Map<String, String>> getLinks() {
+        return links;
+    }
+
+    public void addLink(String nombre, String direccion) {
+        Map<String, String> enlace = new HashMap<>();
+        enlace.put("href", direccion);
+        links.put(nombre, enlace);
+    }
+
 }
